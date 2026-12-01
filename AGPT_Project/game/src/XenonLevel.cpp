@@ -73,6 +73,15 @@ void XenonLevel::onLoad() {
     assets_.explosion = xe::SpriteSheet::fromFrameSize(
         res.texture(kExplosionFile), kExplosionFrameSize, kExplosionFrameSize);
 
+    // Inside XenonLevel::onLoad(), right after loading assets_.explosion:
+    assets_.blocks = xe::SpriteSheet::fromFrameSize(
+        res.texture(kBlocksFile), kBlockTileSize, kBlockTileSize);
+
+    // Pre-seed initial rock ledges on screen so they appear immediately on frame 1
+    for (float y = 120.f; y < 700.f; y += 260.f) {
+        spawnRockCluster(y);
+    }
+
     // Two parallax layers scrolling at different speeds (40 px/s far vs. 130 px/s near).
     // Uses BMP files from assets/ if present, otherwise generates seamless procedural textures.
     const xe::TextureOptions repeatOpaque{/*repeat=*/true, /*magentaColorKey=*/false };
@@ -133,6 +142,12 @@ void XenonLevel::onUpdate(float dt) {
             spawnShip();
         }
     }
+
+    rockTimer_ -= dt;
+    if (rockTimer_ <= 0.f) {
+        rockTimer_ = randomFloat(1.4f, 2.3f);
+        spawnRockCluster(-96.f);
+    }
 }
 
 void XenonLevel::addScore(int points) {
@@ -161,4 +176,34 @@ float XenonLevel::randomFloat(float lo, float hi) {
 
 bool XenonLevel::randomBool() {
     return randomFloat(0.f, 1.f) < 0.5f;
+}
+
+// Helper method in XenonLevel.cpp: builds small multi-tile rock outcrops on the left/right edges
+void XenonLevel::spawnRockCluster(float y) {
+    const float vpX = engine().renderer().viewportSize().x;
+    const float tile = kBlockTileSize * 2.f;  // 64 px rendered tile size
+    constexpr float kRockSpeed = 130.f;       // Scrolls faster than galaxy2.bmp (40 px/s)
+
+    // Keep formations centered in the middle zone of the viewport
+    const float centerX = vpX * 0.5f + randomFloat(-80.f, 80.f);
+
+    if (randomBool()) {
+        // 4x2 horizontal rock ledge from Rows 14-15, Cols 0-3 (tiles 224..227, 240..243)
+        constexpr int kCols = 4;
+        constexpr int kRows = 10;
+        const float startX = centerX - (kCols - 1) * tile * 0.5f;
+
+        for (int r = 0; r < kRows; ++r) {
+            for (int c = 0; c < kCols; ++c) {
+                const int tileIndex = (17 + r) * 16 + c;
+                spawn<Rock>(glm::vec2(startX + c * tile, y + r * tile), tileIndex, kRockSpeed);
+            }
+        }
+    }
+    else {
+        // Standalone grey boulder from Row 16 (tiles 261, 263, 265)
+        constexpr int kBoulders[] = { 261, 263, 265 };
+        const int tileIndex = kBoulders[std::uniform_int_distribution<int>(0, 2)(rng_)];
+        spawn<Rock>(glm::vec2(centerX, y), tileIndex, kRockSpeed);
+    }
 }

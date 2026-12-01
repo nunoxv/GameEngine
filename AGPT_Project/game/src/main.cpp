@@ -7,18 +7,18 @@
 
 int main() {
     try {
-        // 1. Configure window, resolution, and asset directory (injected via CMake)
+        // Configure window, resolution, and asset directory 
         xe::EngineConfig config;
         config.title = "Xenon 2000 Clone";
         config.width = 600;
         config.height = 800;
         config.assetsDir = XENON_ASSETS_DIR;
 
-        // 2. Construct the engine on the stack; RAII guarantees automatic cleanup on exit
+        // Construct the engine on the stack; RAII guarantees automatic cleanup on exit
         xe::Engine engine(config);
 
-        // 3. Bind hardware keys & gamepad controls to abstract game actions.
-        // Gameplay actors (Spaceship, XenonLevel) only query "move_x", "move_y", "fire", and "quit".
+        //  hardware keys & gamepad controls to abstract game actions.
+        // Gameplay actors 
         using xe::GamepadAxis;
         using xe::GamepadButton;
         using xe::Key;

@@ -137,7 +137,7 @@ namespace xe {
             return sc != SDL_SCANCODE_UNKNOWN && keys[sc];
             };
 
-        // 1. Evaluate discrete actions (keyboard + gamepad buttons)
+        // keyboard + gamepad buttons
         for (auto& [name, a] : impl_->actions) {
             a.previous = a.down;
             a.down = std::any_of(a.keys.begin(), a.keys.end(), keyDown);

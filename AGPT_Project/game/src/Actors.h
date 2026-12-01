@@ -3,12 +3,22 @@
 #include <glm/glm.hpp>
 #include <xe/Actor.h>
 
+class Rock : public xe::Actor {
+public:
+    Rock(xe::Level& level, glm::vec2 pos, int tileFrame, float scrollSpeed);
+    void update(float dt) override;
+
+private:
+    float scrollSpeed_;
+};
+
 // One-shot explosion effect spawned on missile hits, enemy crashes, and ship destruction.
 class Explosion : public xe::Actor {
 public:
     Explosion(xe::Level& level, glm::vec2 pos, float size);
     void update(float dt) override;
 };
+
 
 // Base class for enemies (Loner and Rusher) sharing health, score, and destruction logic.
 class Enemy : public xe::Actor {

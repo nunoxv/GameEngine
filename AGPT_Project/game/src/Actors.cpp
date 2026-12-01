@@ -13,7 +13,7 @@ namespace {
     XenonLevel& game(xe::Actor& a) { return static_cast<XenonLevel&>(a.level()); }
     glm::vec2 viewport(xe::Actor& a) { return a.level().engine().renderer().viewportSize(); }
 
-    // Builds an animation clip playing frames [0 .. count - 1] sequentially
+    // Builds an animation clip playing frames sequentially
     xe::Animation makeClip(int count, float frameTime, bool loop = true) {
         xe::Animation anim;
         for (int i = 0; i < count; ++i) anim.frames.push_back(i);
@@ -58,6 +58,21 @@ void Explosion::update(float dt) {
     if (animator.finished()) destroy();
 }
 
+//Rock
+Rock::Rock(xe::Level& level, glm::vec2 pos, int tileFrame, float scrollSpeed)
+    : xe::Actor(level), scrollSpeed_(scrollSpeed) {
+    position = pos;
+    scale = glm::vec2(2.f);          // 32x32 tiles scaled 2x = 64x64 px on screen
+    layer = zorder::Rocks;
+    sheet = game(*this).assets().blocks;
+    frame = tileFrame;               // Static tile index from Blocks.bmp (no animation clip)
+}
+
+void Rock::update(float dt) {
+    position.y += scrollSpeed_ * dt;
+    if (position.y > viewport(*this).y + 128.f) destroy();
+}
+
 // ---- Enemies ---------------------------------------------------------------------------
 void Enemy::takeHit(int damage) {
     health_ -= damage;
@@ -69,7 +84,7 @@ void Enemy::takeHit(int damage) {
 }
 
 void Enemy::crash() {
-    level().spawn<Explosion>(position, 1.2f);
+    level() .spawn<Explosion>(position, 1.2f);
     destroy();
 }
 

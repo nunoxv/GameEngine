@@ -31,4 +31,4 @@ namespace xe {
         SDL_SetWindowTitle(window_, title.c_str());
     }
 
-}  // namespace xe
+}  

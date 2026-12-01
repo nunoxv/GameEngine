@@ -64,5 +64,4 @@ namespace xe {
         if (!clip || clip->frames.empty()) return 0;
         return clip->frames[index_];
     }
-
-}  // namespace xe
+}  

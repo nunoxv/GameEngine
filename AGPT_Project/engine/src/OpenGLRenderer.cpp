@@ -76,7 +76,7 @@ namespace xe::detail {
         // Zeroing RGB as well as Alpha prevents pink fringe artifacts along sprite edges.
         if (options.magentaColorKey) {
             for (std::size_t i = 0; i < pixels.size(); i += 4) {
-                if (pixels[i] == 255 && pixels[i + 1] == 0 && pixels[i + 2] == 255) {
+                if (pixels[i] >= 220 && pixels[i + 1] <= 20 && pixels[i + 2] >= 220) {
                     pixels[i] = pixels[i + 1] = pixels[i + 2] = pixels[i + 3] = 0;
                 }
             }

@@ -21,6 +21,7 @@ public:
         std::shared_ptr<xe::SpriteSheet> loner;
         std::shared_ptr<xe::SpriteSheet> rusher;
         std::shared_ptr<xe::SpriteSheet> enemyShot;
+        std::shared_ptr<xe::SpriteSheet> blocks;    
     };
 
     using xe::Level::Level;
@@ -38,6 +39,7 @@ public:
 
 private:
     void spawnShip();
+    void spawnRockCluster(float y);
     void refreshTitle();
 
     Assets assets_;
@@ -45,6 +47,7 @@ private:
     std::uint64_t shipId_ = 0;          // Safe ID handle instead of a raw Ship* pointer
     float lonerTimer_ = 2.f;
     float rusherTimer_ = 1.f;
+    float rockTimer_ = 0.f;
     float respawnTimer_ = -1.f;
     int score_ = 0;
     int lives_ = 3;
