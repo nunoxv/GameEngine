@@ -1,36 +1,39 @@
 #pragma once
-// Opaque GPU resources. Concrete types live in the renderer back end (src/).
 
 namespace xe {
 
-struct TextureOptions {
-    bool repeat = false;           // GL_REPEAT wrapping (parallax layers)
-    bool magentaColorKey = true;   // RGB(255,0,255) -> alpha 0 while loading
-};
+    struct TextureOptions {
+        bool repeat = false;          // Wrap texture coordinates (GL_REPEAT) vs. clamp to edge
+        bool magentaColorKey = true;  // Treat bright magenta pixels as transparent on load
+    };
 
-class Texture {
-public:
-    virtual ~Texture() = default;
-    Texture(const Texture&) = delete;
-    Texture& operator=(const Texture&) = delete;
-    int width() const { return w_; }
-    int height() const { return h_; }
+    class Texture {
+    public:
+        virtual ~Texture() = default;
 
-protected:
-    Texture(int w, int h) : w_(w), h_(h) {}
+        Texture(const Texture&) = delete;
+        Texture& operator=(const Texture&) = delete;
 
-private:
-    int w_, h_;
-};
+        int width() const { return w_; }
+        int height() const { return h_; }
 
-class Shader {
-public:
-    virtual ~Shader() = default;
-    Shader(const Shader&) = delete;
-    Shader& operator=(const Shader&) = delete;
+    protected:
+        Texture(int w, int h) : w_(w), h_(h) {}
 
-protected:
-    Shader() = default;
-};
+    private:
+        int w_ = 0;
+        int h_ = 0;
+    };
+
+    class Shader {
+    public:
+        virtual ~Shader() = default;
+
+        Shader(const Shader&) = delete;
+        Shader& operator=(const Shader&) = delete;
+
+    protected:
+        Shader() = default;
+    };
 
 }  // namespace xe
