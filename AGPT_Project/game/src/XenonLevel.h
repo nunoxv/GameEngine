@@ -44,11 +44,12 @@ private:
 
     Assets assets_;
     std::mt19937 rng_{ std::random_device{}() };
-    std::uint64_t shipId_ = 0;          // Safe ID handle instead of a raw Ship* pointer
-    float lonerTimer_ = 2.f;
-    float rusherTimer_ = 1.f;
-    float rockTimer_ = 0.f;
-    float respawnTimer_ = -1.f;
-    int score_ = 0;
-    int lives_ = 3;
+    std::uint64_t shipId = 0;          // Safe ID handle instead of a raw Ship* pointer
+    float lonerTimer = 2.f;
+    float rusherTimer = 1.f;
+    float rockTimer = 0.f;
+    float respawnTimer = -1.f;
+    int score = 0;
+    int lives = 3;
+    bool nextRockLeft = true;
 };

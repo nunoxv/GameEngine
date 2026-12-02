@@ -29,7 +29,7 @@ int main() {
         input.bindAction("fire", { Key::Space }, { GamepadButton::South }); // Xbox 'A' / PlayStation 'X'
         input.bindAction("quit", { Key::Escape }, { GamepadButton::Start });
 
-        // 4. Load the initial level and start the fixed-timestep game loop
+        // Load the initial level and start the fixed-timestep game loop
         engine.setLevel(std::make_unique<XenonLevel>(engine));
         return engine.run();
 

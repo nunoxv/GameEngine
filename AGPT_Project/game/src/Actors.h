@@ -3,13 +3,14 @@
 #include <glm/glm.hpp>
 #include <xe/Actor.h>
 
+// Scrolling background rock tile
 class Rock : public xe::Actor {
 public:
-    Rock(xe::Level& level, glm::vec2 pos, int tileFrame, float scrollSpeed);
+    Rock(xe::Level& level, glm::vec2 pos, int tileFrame, float scrollSpeed, bool flipX = false);
     void update(float dt) override;
 
 private:
-    float scrollSpeed_;
+    float scrollSpeed;
 };
 
 // One-shot explosion effect spawned on missile hits, enemy crashes, and ship destruction.
@@ -28,8 +29,8 @@ public:
     void crash();               // Collided directly with player ship: dies without score
 
 protected:
-    int health_ = 1;
-    int points_ = 100;
+    int health = 1;
+    int points = 100;
 };
 
 // Moves horizontally across the screen and fires aimed projectiles every 2 seconds.
@@ -39,8 +40,8 @@ public:
     void update(float dt) override;
 
 private:
-    float fireTimer_ = 2.f;
-    float direction_;
+    float fireTimer = 2.f;
+    float direction;
 };
 
 // Moves vertically downward across the screen.
@@ -76,7 +77,7 @@ public:
     void hit();
 
 private:
-    float fireCooldown_ = 0.f;
-    float invulnerable_ = 0.f;
-    int health_ = 3;
+    float fireCooldown = 0.f;
+    float invulnerable = 0.f;
+    int health = 3;
 };

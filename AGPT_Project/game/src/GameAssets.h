@@ -9,21 +9,20 @@ struct SheetInfo {
 };
 
 // Sprite Sheets 
-inline constexpr SheetInfo kShipSheet{ "Ship1.bmp", 7, 1 };      
-inline constexpr int kShipIdleFrame = 3;                       
-inline constexpr SheetInfo kMissileSheet{ "missile.bmp", 4, 4 };  
-inline constexpr int kMissileRow0Frames = 4;
-inline constexpr SheetInfo kLonerSheet{ "LonerA.bmp", 4, 4 };
-inline constexpr SheetInfo kRusherSheet{ "rusher.bmp", 4, 6 };
-inline constexpr SheetInfo kEnemyShotSheet{ "EnWeap6.bmp", 4, 1 };
-inline constexpr const char* kExplosionFile = "explode64.bmp";  
-inline constexpr int kExplosionFrameSize = 64;
+inline constexpr SheetInfo ShipSheet{ "Ship1.bmp", 7, 1 };      
+inline constexpr int ShipIdleFrame = 3;                       
+inline constexpr SheetInfo MissileSheet{ "missile.bmp", 4, 4 };  
+inline constexpr int MissileRow0Frames = 4;
+inline constexpr SheetInfo LonerSheet{ "LonerA.bmp", 4, 4 };
+inline constexpr SheetInfo RusherSheet{ "rusher.bmp", 4, 6 };
+inline constexpr SheetInfo EnemyShotSheet{ "EnWeap6.bmp", 4, 1 };
+inline constexpr const char* ExplosionFile = "explode64.bmp";  
+inline constexpr int ExplosionFrameSize = 64;
 
 // scrolling background BMPs 
-inline constexpr const char* kBackground0File = "galaxy2.bmp";
-inline constexpr const char* kBackground1File = "GAStarfield.bmp";
-inline constexpr const char* kBlocksFile = "Blocks.bmp";       // 32x32 rock canyon tiles
-inline constexpr int kBlockTileSize = 32;
+inline constexpr const char* GalaxyBackground = "galaxy2.bmp";
+inline constexpr const char* BlocksFile = "Blocks.bmp";     
+inline constexpr int BlockTileSize = 32;
 
 // Box2D Collision Category Bitmasks 
 namespace cat {
