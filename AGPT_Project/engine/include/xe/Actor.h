@@ -12,15 +12,12 @@ namespace xe {
     class Level;
     class Renderer;
 
-    // Base class for all entities in a Level (spaceship, enemies, missiles, explosions).
-    // Owned exclusively by its Level via std::unique_ptr; external code refers to actors
-    // either by unique id() or short-lived raw pointers within the same frame.
     class Actor {
     public:
         explicit Actor(Level& level);
         virtual ~Actor();
 
-        // Non-copyable: each Actor owns a unique Box2D body and has a unique Level ID.
+        // Each Actor owns a unique Box2D body
         Actor(const Actor&) = delete;
         Actor& operator=(const Actor&) = delete;
 
@@ -30,8 +27,6 @@ namespace xe {
         virtual void onOverlap(Actor&) {}         // Triggered when Box2D sensor shapes overlap
         virtual void render(Renderer& renderer);  // Submits sprite draw data to the abstract Renderer
 
-        // Deferred destruction: marks the actor dead so Level safely deletes it at the end
-        // of the frame without invalidating iterators mid-update or mid-collision callback.
         void destroy() { alive_ = false; }
         bool alive() const { return alive_; }
         std::uint64_t id() const { return id_; }
@@ -57,15 +52,14 @@ namespace xe {
         Animator animator;
 
     protected:
-        // Helper for subclasses to attach a Box2D physics body at the actor's current `position`
         void createBody(BodyType type);
 
     private:
-        friend class Level;  // Allows Level to assign `id_` upon actor creation
+        friend class Level;  
         Level& level_;
-        std::unique_ptr<PhysicsBody> body_;  // RAII: destroys Box2D body automatically on Actor deletion
+        std::unique_ptr<PhysicsBody> body_;  
         bool alive_ = true;
         std::uint64_t id_ = 0;
     };
 
-}  // namespace xe
+}

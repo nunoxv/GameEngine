@@ -4,15 +4,14 @@
 namespace xe {
     namespace {
 
-        // Box2D is tuned for meter-scale objects (0.1m - 10m); 32 px = 1 m keeps speeds & sizes stable
         constexpr float kPixelsPerMeter = 32.f;
 
         b2Vec2 toB2(glm::vec2 v) { return { v.x / kPixelsPerMeter, v.y / kPixelsPerMeter }; }
         glm::vec2 fromB2(b2Vec2 v) { return { v.x * kPixelsPerMeter, v.y * kPixelsPerMeter }; }
 
-    }  // namespace
+    }  
 
-    // ---- PhysicsBody -----------------------------------------------------------------------
+    //PhysicsBody
     struct PhysicsBody::Impl {
         b2BodyId id = b2_nullBodyId;
     };
@@ -52,12 +51,11 @@ namespace xe {
         b2Body_SetTransform(impl_->id, toB2(p), b2Body_GetRotation(impl_->id));
     }
 
-
     void PhysicsBody::setVelocity(glm::vec2 v) {
         b2Body_SetLinearVelocity(impl_->id, toB2(v));
     }
 
-    // ---- PhysicsWorld ----------------------------------------------------------------------
+    // PhysicsWorld
     struct PhysicsWorld::Impl {
         b2WorldId id = b2_nullWorldId;
         std::vector<Overlap> overlaps;
@@ -111,4 +109,4 @@ namespace xe {
         return impl_->overlaps;
     }
 
-}  // namespace xe
+}

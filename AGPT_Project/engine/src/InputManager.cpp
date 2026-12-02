@@ -32,7 +32,6 @@ namespace xe {
             return SDL_SCANCODE_UNKNOWN;
         }
 
-        // Translates engine GamepadButton enum values into SDL3 standardized gamepad buttons
         SDL_GamepadButton toButton(GamepadButton b) {
             switch (b) {
             case GamepadButton::South: return SDL_GAMEPAD_BUTTON_SOUTH;  // Xbox A / PlayStation Cross
@@ -41,8 +40,7 @@ namespace xe {
             return SDL_GAMEPAD_BUTTON_INVALID;
         }
 
-        // Analog stick threshold to ignore minor thumbstick drift near the center
-        constexpr float kDeadzone = 0.2f;
+        constexpr float Deadzone = 0.2f;
 
     }  // namespace
 
@@ -151,7 +149,6 @@ namespace xe {
             }
         }
 
-        // 2. Evaluate continuous axes (keyboard + analog stick + D-pad)
         for (auto& [name, ax] : impl_->axes) {
             float v = 0.f;
             if (std::any_of(ax.negative.begin(), ax.negative.end(), keyDown)) v -= 1.f;
@@ -163,7 +160,7 @@ namespace xe {
                 // Normalize Sint16 stick value [-32768, 32767] into [-1.0, 1.0] and apply deadzone
                 const float stick = SDL_GetGamepadAxis(
                     pad.get(), horizontal ? SDL_GAMEPAD_AXIS_LEFTX : SDL_GAMEPAD_AXIS_LEFTY) / 32767.f;
-                if (std::fabs(stick) > kDeadzone) {
+                if (std::fabs(stick) > Deadzone) {
                     v += stick;
                 }
 
@@ -179,4 +176,4 @@ namespace xe {
         }
     }
 
-}  // namespace xe
+}

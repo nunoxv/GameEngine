@@ -22,8 +22,6 @@ namespace xe {
         glm::vec4 clearColor{ 0.f, 0.f, 0.f, 1.f };
     };
 
-    // Top-level engine facade. Hides SDL3, OpenGL, and Box2D behind Pimpl so game code
-    // stays 100% decoupled from third-party libraries, and frees everything via RAII.
     class Engine {
     public:
         explicit Engine(const EngineConfig& config);
@@ -46,7 +44,7 @@ namespace xe {
 
     private:
         struct Impl;
-        std::unique_ptr<Impl> impl_;
+        std::unique_ptr<Impl> impl;
     };
 
 }  // namespace xe

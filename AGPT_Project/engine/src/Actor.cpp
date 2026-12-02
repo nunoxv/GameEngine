@@ -40,5 +40,4 @@ namespace xe {
 
         renderer.drawSprite(d);
     }
-
-}  // namespace xe
+}  

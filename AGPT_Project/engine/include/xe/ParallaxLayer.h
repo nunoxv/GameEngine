@@ -6,9 +6,6 @@
 
 namespace xe {
 
-    // Full-screen vertically scrolling background layer.
-    // Requires a texture loaded with TextureOptions::repeat = true (GL_REPEAT)
-    // so UV coordinates outside [0, 1] wrap seamlessly without tearing or extra quads.
     class ParallaxLayer : public Actor {
     public:
         ParallaxLayer(Level& level, std::shared_ptr<Texture> texture, float speedPixelsPerSecond,
@@ -18,10 +15,9 @@ namespace xe {
         void render(Renderer& renderer) override;
 
     private:
-        std::shared_ptr<Texture> texture_;
-        float speed_;
-        float tileScale_;
-        float offset_ = 0.f;  // Accumulated vertical scroll distance in pixels
+        std::shared_ptr<Texture> texture;
+        float speed;
+        float tileScale;
+        float offset = 0.f; 
     };
-
-}  // namespace xe
+}  

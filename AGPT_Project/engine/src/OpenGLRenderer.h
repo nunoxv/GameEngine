@@ -1,7 +1,5 @@
 #pragma once
 
-// PRIVATE header: OpenGL 3.3 Core implementation of the abstract xe::Renderer interface.
-// Never included by game code (hidden behind Engine's Pimpl).
 #include <memory>
 #include <string>
 #include <xe/Renderer.h>
@@ -36,14 +34,13 @@ namespace xe::detail {
         void drawSprite(const SpriteDraw& sprite) override;
         void endFrame() override;
 
-        glm::vec2 viewportSize() const override { return { float(width_), float(height_) }; }
+        glm::vec2 viewportSize() const override { return { float(width), float(height) }; }
 
     private:
-        SDL_Window* window_;               // Non-owning handle (owned by xe::Window)
-        int width_, height_;               // Logical game resolution in pixels
-        std::shared_ptr<GLShader> shader_; // Cached sprite shader program
-        std::unique_ptr<QuadMesh> quad_;   // Shared unit quad VAO/VBO reused for every sprite
-        glm::mat4 projection_;             // Orthographic projection matrix (pixel coordinates)
+        SDL_Window* window;               // Non-owning handle (owned by xe::Window)
+        int width, height;               // Logical game resolution in pixels
+        std::shared_ptr<GLShader> shader; // Cached sprite shader program
+        std::unique_ptr<QuadMesh> quad;   // Shared unit quad VAO/VBO reused for every sprite
+        glm::mat4 projection;             // Orthographic projection matrix (pixel coordinates)
     };
-
-}  // namespace xe::detail
+} 

@@ -40,18 +40,15 @@ namespace xe {
     }
 
     void Level::fixedUpdate(float dt) {
-        // 1. Advance Box2D physics by one fixed step
         physics_.step(dt);
-
-        // 2. Copy updated physics positions back to each actor's visual transform
-        for (auto& a : actors_) {
+    	
+    	for (auto& a : actors_) {
             if (a->alive_ && a->body_) {
                 a->position = a->body_->position();
             }
         }
-
-        // 3. Notify both actors involved in any Box2D sensor overlap
-        for (const auto& o : physics_.overlaps()) {
+    	
+    	for (const auto& o : physics_.overlaps()) {
             Actor* sensor = static_cast<Actor*>(o.sensor);
             Actor* visitor = static_cast<Actor*>(o.visitor);
             if (!sensor || !visitor || !sensor->alive_ || !visitor->alive_) continue;
@@ -64,9 +61,8 @@ namespace xe {
             }
         }
 
-        // 4. Post-physics hook (e.g., clamping the player ship to screen bounds)
         for (auto& a : actors_) {
-            if (a->alive_ && a->body_) {
+            if (a->alive && a->body) {
                 a->afterPhysics();
             }
         }

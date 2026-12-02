@@ -46,4 +46,4 @@ namespace xe {
         std::unordered_map<std::string, std::shared_ptr<Shader>> shaders_;
     };
 
-}  // namespace xe
+} 

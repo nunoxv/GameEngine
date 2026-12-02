@@ -15,20 +15,19 @@ namespace xe::detail {
         };
         using SurfacePtr = std::unique_ptr<SDL_Surface, SurfaceDeleter>;
 
-    }  // namespace
+    }  
 
     OpenGLRenderer::OpenGLRenderer(SDL_Window* window, int w, int h)
-        : window_(window),
-        width_(w),
-        height_(h),
-        // Orthographic projection mapping [0, w] x [0, h] to OpenGL Normalized Device Coordinates.
-        // Top-left is (0, 0) and +Y points downward to match 2D screen/sprite coordinates.
-        projection_(glm::ortho(0.f, float(w), float(h), 0.f, -1.f, 1.f)) {
+        : window(window),
+        width(w),
+        height(h),
+       
+        projection(glm::ortho(0.f, float(w), float(h), 0.f, -1.f, 1.f)) {
     }
 
     void OpenGLRenderer::initialize(ResourceManager& resources) {
-        shader_ = std::static_pointer_cast<GLShader>(resources.shader("sprite"));
-        quad_ = std::make_unique<QuadMesh>();
+        shader = std::static_pointer_cast<GLShader>(resources.shader("sprite"));
+        quad = std::make_unique<QuadMesh>();
 
         // Enable standard alpha blending so transparent sprite regions show layers behind them
         glEnable(GL_BLEND);
@@ -48,19 +47,17 @@ namespace xe::detail {
 
     std::shared_ptr<Texture> OpenGLRenderer::createTextureFromFile(const std::string& path,
         const TextureOptions& options) {
-        // 1. Load the raw BMP file from disk
-        SurfacePtr loaded(SDL_LoadBMP(path.c_str()));
+
+    	SurfacePtr loaded(SDL_LoadBMP(path.c_str()));
         if (!loaded) {
             throw std::runtime_error("Cannot load BMP '" + path + "': " + SDL_GetError());
         }
 
-        // 2. Convert into a uniform 32-bit RGBA format (8 bits per channel)
         SurfacePtr rgba(SDL_ConvertSurface(loaded.get(), SDL_PIXELFORMAT_RGBA32));
         if (!rgba) {
             throw std::runtime_error("Cannot convert BMP '" + path + "': " + SDL_GetError());
         }
 
-        // 3. Copy rows into a tightly packed buffer (respecting `rgba->pitch` row padding)
         const int w = rgba->w;
         const int h = rgba->h;
         const std::size_t rowBytes = static_cast<std::size_t>(w) * 4;
@@ -72,8 +69,7 @@ namespace xe::detail {
             std::memcpy(&pixels[static_cast<std::size_t>(y) * rowBytes], srcRow, rowBytes);
         }
 
-        // 4. Color-key transparency: Xenon 2000 BMPs use pure magenta (255, 0, 255) for transparency.
-        // Zeroing RGB as well as Alpha prevents pink fringe artifacts along sprite edges.
+        // Color-key transparency
         if (options.magentaColorKey) {
             for (std::size_t i = 0; i < pixels.size(); i += 4) {
                 if (pixels[i] >= 170 && pixels[i + 1] <= 20 && pixels[i + 2] >= 170) {
@@ -82,48 +78,43 @@ namespace xe::detail {
             }
         }
 
-        // 5. Upload processed RGBA pixel data to an OpenGL texture object
         return std::make_shared<GLTexture>(w, h, pixels.data(), options.repeat);
     }
 
     void OpenGLRenderer::beginFrame(const glm::vec4& clearColor) {
-        // Query actual drawable pixel dimensions (handles High-DPI / Retina displays)
-        int pw = width_;
-        int ph = height_;
-        SDL_GetWindowSizeInPixels(window_, &pw, &ph);
+        int pw = width;
+        int ph = height;
+        SDL_GetWindowSizeInPixels(window, &pw, &ph);
         glViewport(0, 0, pw, ph);
 
         glClearColor(clearColor.r, clearColor.g, clearColor.b, clearColor.a);
         glClear(GL_COLOR_BUFFER_BIT);
 
         // Bind shared state once per frame rather than repeating per sprite
-        shader_->use();
-        shader_->setMat4("uProjection", projection_);
-        shader_->setInt("uTexture", 0);
-        quad_->bind();
+        shader->use();
+        shader->setMat4("uProjection", projection);
+        shader->setInt("uTexture", 0);
+        quad->bind();
     }
 
     void OpenGLRenderer::drawSprite(const SpriteDraw& sprite) {
         if (!sprite.texture) return;
 
-        // Build Model matrix: M = Translation * Rotation * Scale
-        // GLM post-multiplies matrices, so vertices scale around center, rotate around Z, then translate.
         glm::mat4 model(1.f);
         model = glm::translate(model, glm::vec3(sprite.position, 0.f));
         model = glm::rotate(model, sprite.rotation, glm::vec3(0.f, 0.f, 1.f));
         model = glm::scale(model, glm::vec3(sprite.size * sprite.scale, 1.f));
 
-        // Upload per-sprite uniforms and draw the unit quad
-        shader_->setMat4("uModel", model);
-        shader_->setVec4("uUvRect", sprite.uv);
-        shader_->setVec4("uTint", sprite.tint);
+        shader->setMat4("uModel", model);
+        shader->setVec4("uUvRect", sprite.uv);
+        shader->setVec4("uTint", sprite.tint);
 
         static_cast<const GLTexture*>(sprite.texture)->bind(0);
-        quad_->draw();
+        quad->draw();
     }
 
     void OpenGLRenderer::endFrame() {
-        SDL_GL_SwapWindow(window_);
+        SDL_GL_SwapWindow(window);
     }
 
-}  // namespace xe::detail
+}  
