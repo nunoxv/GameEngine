@@ -1,6 +1,7 @@
 #include "Actors.h"
 
 #include <cstdint>
+#include <memory>
 #include <xe/Engine.h>
 #include <xe/InputManager.h>
 #include <xe/Level.h>
@@ -55,7 +56,7 @@ Explosion::Explosion(xe::Level& level, glm::vec2 pos, float size) : xe::Actor(le
 
 void Explosion::update(float dt) {
     rotation += 1.5f * dt;
-    if (animator.finished()) destroy();
+    if (animator.hasFinished()) destroy();
 }
 
 // Rock (Parallax Tiles)
@@ -77,14 +78,14 @@ void Rock::update(float dt) {
 void Enemy::takeHit(int damage) {
     health -= damage;
     if (health <= 0) {
-        level().spawn<Explosion>(position, 1.2f);
+        level().addActor(std::make_unique<Explosion>(level(), position, 1.2f));
         game(*this).addScore(points);
         destroy();
     }
 }
 
 void Enemy::crash() {
-    level() .spawn<Explosion>(position, 1.2f);
+    level().addActor(std::make_unique<Explosion>(level(), position, 1.2f));
     destroy();
 }
 
@@ -122,7 +123,7 @@ void Loner::update(float dt) {
             const glm::vec2 toShip = ship->position - position;
             if (glm::length(toShip) > 1.f) dir = glm::normalize(toShip);
         }
-        level().spawn<EnemyShot>(position, dir * 240.f);
+        level().addActor(std::make_unique<EnemyShot>(level(), position, dir * 240.f));
     }
 }
 
@@ -166,14 +167,14 @@ EnemyShot::EnemyShot(xe::Level& level, glm::vec2 pos, glm::vec2 velocity) : xe::
 }
 
 void EnemyShot::update(float dt) {
-    rotation += 8.f * dt;  
+    rotation += 8.f * dt;
     if (isOffScreen(position, viewport(*this), 40.f)) destroy();
 }
 
 void EnemyShot::onOverlap(xe::Actor& other) {
     if (auto* ship = dynamic_cast<Ship*>(&other)) {
         ship->hit();
-        level().spawn<Explosion>(position, 0.6f);
+        level().addActor(std::make_unique<Explosion>(level(), position, 0.6f));
         destroy();
     }
 }
@@ -199,7 +200,7 @@ void Missile::update(float) {
 void Missile::onOverlap(xe::Actor& other) {
     if (auto* enemy = dynamic_cast<Enemy*>(&other)) {
         enemy->takeHit(1);
-        level().spawn<Explosion>(position, 0.5f);
+        level().addActor(std::make_unique<Explosion>(level(), position, 0.5f));
         destroy();
     }
 }
@@ -237,7 +238,8 @@ void Ship::update(float dt) {
     fireCooldown -= dt;
     if (input.isDown("fire") && fireCooldown <= 0.f) {
         fireCooldown = 0.18f;
-        level().spawn<Missile>(position + glm::vec2(0.f, -sheet->frameSize().y * 0.5f));
+        level().addActor(std::make_unique<Missile>(
+            level(), position + glm::vec2(0.f, -sheet->frameSize().y * 0.5f)));
     }
 
     // Blink sprite alpha while invulnerable after taking damage
@@ -264,10 +266,10 @@ void Ship::onOverlap(xe::Actor& other) {
 void Ship::hit() {
     if (invulnerable > 0.f || !alive()) return;
     invulnerable = 1.5f;
-    level().spawn<Explosion>(position, 0.6f);
+    level().addActor(std::make_unique<Explosion>(level(), position, 0.6f));
 
     if (--health <= 0) {
-        level().spawn<Explosion>(position, 1.6f);
+        level().addActor(std::make_unique<Explosion>(level(), position, 1.6f));
         game(*this).onShipDestroyed();
         destroy();
     }

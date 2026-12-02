@@ -1,12 +1,21 @@
 #include <xe/Level.h>
 
 #include <algorithm>
+#include <utility>
 #include <xe/Renderer.h>
 
 namespace xe {
 
     Level::Level(Engine& engine) : engine_(engine) {}
     Level::~Level() = default;
+
+    Actor* Level::addActor(std::unique_ptr<Actor> actor) {
+        if (!actor) return nullptr;
+        Actor* raw = actor.get();
+        raw->id_ = nextId_++;
+        pending_.push_back(std::move(actor));
+        return raw;
+    }
 
     void Level::flushPending() {
         for (auto& p : pending_) {
@@ -29,8 +38,7 @@ namespace xe {
         flushPending();
         onUpdate(dt);
 
-        // Index-based loop is safe even if an actor's update() calls spawn(),
-        // because newly spawned actors go into `pending_` rather than resizing `actors_`.
+        // Safe if update() adds actors: new entries go into `pending_`, not `actors_`.
         for (std::size_t i = 0; i < actors_.size(); ++i) {
             Actor& a = *actors_[i];
             if (!a.alive_) continue;
@@ -41,20 +49,19 @@ namespace xe {
 
     void Level::fixedUpdate(float dt) {
         physics_.step(dt);
-    	
-    	for (auto& a : actors_) {
+
+        for (auto& a : actors_) {
             if (a->alive_ && a->body_) {
                 a->position = a->body_->position();
             }
         }
-    	
-    	for (const auto& o : physics_.overlaps()) {
+
+        // Dispatch sensor overlaps before cleanup() frees destroyed actors.
+        for (const auto& o : physics_.overlaps()) {
             Actor* sensor = static_cast<Actor*>(o.sensor);
             Actor* visitor = static_cast<Actor*>(o.visitor);
             if (!sensor || !visitor || !sensor->alive_ || !visitor->alive_) continue;
 
-            // Even if `sensor->onOverlap()` calls `sensor->destroy()`, `sensor` remains valid
-            // in memory until cleanup(), so `visitor->onOverlap(*sensor)` can still inspect it safely.
             sensor->onOverlap(*visitor);
             if (visitor->alive_) {
                 visitor->onOverlap(*sensor);
@@ -62,17 +69,13 @@ namespace xe {
         }
 
         for (auto& a : actors_) {
-            if (a->alive && a->body) {
+            if (a->alive_ && a->body_) {
                 a->afterPhysics();
             }
         }
     }
 
     void Level::cleanup() {
-        flushPending();
-
-        // Erase-remove idiom: erases all dead actors in O(n) time.
-        // Destroying a unique_ptr<Actor> automatically destroys its PhysicsBody via RAII.
         actors_.erase(
             std::remove_if(actors_.begin(), actors_.end(),
                 [](const std::unique_ptr<Actor>& a) { return !a->alive_; }),
@@ -80,8 +83,6 @@ namespace xe {
     }
 
     void Level::render(Renderer& renderer) {
-        // Collect surviving actors into a temporary list so sorting by `layer`
-        // does not alter the update order of `actors_`.
         drawList_.clear();
         for (auto& a : actors_) {
             if (a->alive_) {
@@ -97,4 +98,4 @@ namespace xe {
         }
     }
 
-}  // namespace xe
+} 

@@ -25,7 +25,7 @@ namespace xe {
 
         bool hasClip() const { return currentClip() != nullptr; }
         int frame() const;
-        bool hasFinished() const { return finished; }
+        bool hasFinished() const { return isFinished; }
         const std::string& currentName() const { return name_; }
 
     private:
@@ -35,7 +35,7 @@ namespace xe {
         std::string name_;                   // Name of the active clip
         float time = 0.f;                   // Accumulated time within the current frame
         std::size_t index = 0;              // Current index into the active clip's frames
-        bool finished = false;              // True when a one-shot clip reaches its final frame
+        bool isFinished = false;              // True when a one-shot clip reaches its final frame
     };
 
 }  

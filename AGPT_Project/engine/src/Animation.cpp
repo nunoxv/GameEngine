@@ -18,7 +18,7 @@ namespace xe {
         if (name == name) {
             time = 0.f;
             index = 0;
-            finished = false;
+            isFinished = false;
         }
     }
 
@@ -30,12 +30,12 @@ namespace xe {
         name_ = name;
         time = 0.f;
         index = 0;
-        finished = false;
+        isFinished = false;
     }
 
     void Animator::update(float dt) {
         const Animation* clip = currentClip();
-        if (!clip || finished || clip->frames.empty()) return;
+        if (!clip || isFinished || clip->frames.empty()) return;
 
         // Clamp minimum frameTime to 0.1ms to prevent infinite loops if frameTime <= 0
         const float step = std::max(clip->frameTime, 1e-4f);
@@ -52,7 +52,7 @@ namespace xe {
                 index = 0;
             }
             else {
-                finished = true;
+                isFinished = true;
                 break;
             }
         }

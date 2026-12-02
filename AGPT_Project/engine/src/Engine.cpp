@@ -11,17 +11,21 @@
 #include "OpenGLRenderer.h"
 #include "SdlWrappers.h"
 
+namespace {
+
     std::string defaultShaderDir() {
-        const char* base = SDL_GetBasePath();  
+        const char* base = SDL_GetBasePath();
         return (std::filesystem::path(base ? base : "./") / "shaders").string();
     }
 
+}  
+
 namespace xe {
 
-    // Members are constructed top-to-bottom and destroyed bottom-to-top automatically:
     struct Engine::Impl {
         explicit Impl(const EngineConfig& c)
             : config(c),
+            sdl(),
             window(c.title, c.width, c.height),
             context(static_cast<SDL_Window*>(window.nativeHandle())),
             renderer(static_cast<SDL_Window*>(window.nativeHandle()), c.width, c.height),
@@ -61,15 +65,12 @@ namespace xe {
         double accumulator = 0.0;
 
         while (engine.running) {
-            // Safe level swap
             if (engine.pending) {
-                engine.level.reset();
                 engine.level = std::move(engine.pending);
                 engine.level->onLoad();
-                prevTicks = SDL_GetPerformanceCounter();  // Exclude asset loading time from frame 1 dt
+                prevTicks = SDL_GetPerformanceCounter();  // Exclude load time from frame dt
             }
 
-            // Input events
             SDL_Event e;
             while (SDL_PollEvent(&e)) {
                 if (e.type == SDL_EVENT_QUIT) engine.running = false;
@@ -77,14 +78,13 @@ namespace xe {
             }
             engine.input.update();
 
-            // Measure elapsed frame time (clamped to 0.25s to prevent physics spiral-of-death)
+            // Clamp dt to 0.25s to prevent physics spiral-of-death after pauses/breakpoints
             const Uint64 now = SDL_GetPerformanceCounter();
             const double dt = std::min(0.25, static_cast<double>(now - prevTicks) / freq);
             prevTicks = now;
 
             if (!engine.level) continue;
 
-            // Update game logic & step Box2D at a fixed rate
             engine.level->update(static_cast<float>(dt));
             accumulator += dt;
             while (accumulator >= fixedStep) {
@@ -101,4 +101,4 @@ namespace xe {
         return 0;
     }
 
-}  
+}  // namespace xe
