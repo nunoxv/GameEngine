@@ -18,7 +18,7 @@ namespace xe {
         int height = 800;
         float fixedTimeStep = 1.f / 60.f;  // Fixed physics step independent of render FPS
         std::string assetsDir = "assets";
-        std::string shadersDir;            // Empty => "<executable dir>/shaders"
+        std::string shadersDir;            
         glm::vec4 clearColor{ 0.f, 0.f, 0.f, 1.f };
     };
 
@@ -47,4 +47,4 @@ namespace xe {
         std::unique_ptr<Impl> impl;
     };
 
-}  // namespace xe
+}

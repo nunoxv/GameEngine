@@ -11,7 +11,7 @@ struct SheetInfo {
 // Sprite Sheets 
 inline constexpr SheetInfo ShipSheet{ "Ship1.bmp", 7, 1 };      
 inline constexpr int ShipIdleFrame = 3;                       
-inline constexpr SheetInfo MissileSheet{ "missile.bmp", 4, 4 };  
+inline constexpr SheetInfo MissileSheet{ "playerjet.bmp", 1, 1 };  
 inline constexpr int MissileRow0Frames = 4;
 inline constexpr SheetInfo LonerSheet{ "LonerA.bmp", 4, 4 };
 inline constexpr SheetInfo RusherSheet{ "rusher.bmp", 4, 6 };

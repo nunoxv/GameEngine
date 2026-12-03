@@ -14,14 +14,14 @@ namespace xe {
         static std::shared_ptr<SpriteSheet> frameSize(std::shared_ptr<Texture> texture,
             int frameWidth, int frameHeight);
 
-        glm::vec4 frameUV(int frame) const;   // Normalized (u0, v0, u1, v1) rectangle in [0, 1]
-        glm::vec2 frameSize() const;          // Pixel dimensions (width, height) of a single tile
+        glm::vec4 frameUV(int frame) const;   
+        glm::vec2 frameSize() const;         
 
         int frameCount() const { return columns * rows; }
-        const Texture& texture() const { return *texture_; }
+        const Texture& texture() const { return *textureSprite; }
 
     private:
-        std::shared_ptr<Texture> texture_;
+        std::shared_ptr<Texture> textureSprite;
         int columns;
         int rows;
     };

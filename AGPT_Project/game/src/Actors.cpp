@@ -40,7 +40,7 @@ namespace {
             pos.y < -margin || pos.y > vp.y + margin;
     }
 
-}  // namespace
+}  
 
 // Explosion
 Explosion::Explosion(xe::Level& level, glm::vec2 pos, float size) : xe::Actor(level) {
@@ -59,7 +59,7 @@ void Explosion::update(float dt) {
     if (animator.hasFinished()) destroy();
 }
 
-// Rock (Parallax Tiles)
+// Rocks (Parallax Tiles)
 Rock::Rock(xe::Level& level, glm::vec2 pos, int tileFrame, float scrollSpeed, bool flipX)
     : xe::Actor(level), scrollSpeed(scrollSpeed) {
     position = pos;
@@ -227,12 +227,12 @@ void Ship::update(float dt) {
     auto& input = level().engine().input();
 
     // Normalized movement vector from keyboard or gamepad stick
-    glm::vec2 dir{ input.axis("move_x"), input.axis("move_y") };
-    if (glm::length(dir) > 1.f) dir = glm::normalize(dir);
-    body().setVelocity(dir * 320.f);
+    glm::vec2 direction{ input.axis("move_x"), input.axis("move_y") };
+    if (glm::length(direction) > 1.f) direction = glm::normalize(direction);
+    body().setVelocity(direction * 320.f);
 
-    if (dir.x < -0.2f) animator.play("left");
-    else if (dir.x > 0.2f) animator.play("right");
+    if (direction.x < -0.2f) animator.play("left");
+    else if (direction.x > 0.2f) animator.play("right");
     else animator.play("idle");
 
     fireCooldown -= dt;

@@ -15,16 +15,16 @@ void XenonLevel::onLoad() {
 
     auto loadSheet = [&](const SheetInfo& info) {
         return std::make_shared<xe::SpriteSheet>(res.texture(info.file), info.cols, info.rows);
-        };
+    };
 
-    assets_.ship = loadSheet(ShipSheet);
-    assets_.missile = loadSheet(MissileSheet);
-    assets_.loner = loadSheet(LonerSheet);
-    assets_.rusher = loadSheet(RusherSheet);
-    assets_.enemyShot = loadSheet(EnemyShotSheet);
-    assets_.explosion = xe::SpriteSheet::frameSize(
+    assetsToUse.ship = loadSheet(ShipSheet);
+    assetsToUse.missile = loadSheet(MissileSheet);
+    assetsToUse.loner = loadSheet(LonerSheet);
+    assetsToUse.rusher = loadSheet(RusherSheet);
+    assetsToUse.enemyShot = loadSheet(EnemyShotSheet);
+    assetsToUse.explosion = xe::SpriteSheet::frameSize(
         res.texture(ExplosionFile), ExplosionFrameSize, ExplosionFrameSize);
-    assets_.blocks = xe::SpriteSheet::frameSize(
+    assetsToUse.blocks = xe::SpriteSheet::frameSize(
         res.texture(BlocksFile), BlockTileSize, BlockTileSize);
 
     for (float y = 80.f; y < 650.f; y += 300.f) {
@@ -99,8 +99,7 @@ void XenonLevel::onShipDestroyed() {
 }
 
 void XenonLevel::refreshTitle() {
-    engine().setWindowTitle(
-        "Xenon 2000 | Score " + std::to_string(score) + " | Lives " + std::to_string(lives));
+    engine().setWindowTitle("Xenon 2000 | Score " + std::to_string(score) + " | Lives " + std::to_string(lives));
 }
 
 float XenonLevel::randomFloat(float lo, float hi) {

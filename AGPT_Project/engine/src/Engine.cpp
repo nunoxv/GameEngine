@@ -1,5 +1,4 @@
 #include <xe/Engine.h>
-
 #include <algorithm>
 #include <filesystem>
 #include <utility>
@@ -68,7 +67,7 @@ namespace xe {
             if (engine.pending) {
                 engine.level = std::move(engine.pending);
                 engine.level->onLoad();
-                prevTicks = SDL_GetPerformanceCounter();  // Exclude load time from frame dt
+                prevTicks = SDL_GetPerformanceCounter(); 
             }
 
             SDL_Event e;
@@ -101,4 +100,4 @@ namespace xe {
         return 0;
     }
 
-}  // namespace xe
+}  

@@ -1,5 +1,4 @@
 #include <xe/SpriteSheet.h>
-
 #include <algorithm>
 #include <iostream>
 #include <utility>
@@ -7,7 +6,7 @@
 namespace xe {
 
     SpriteSheet::SpriteSheet(std::shared_ptr<Texture> texture, int columns, int rows)
-        : texture_(std::move(texture)),
+        : textureSprite(std::move(texture)),
         columns(std::max(1, columns)),
         rows(std::max(1, rows)) {
     }
@@ -37,8 +36,8 @@ namespace xe {
     }
 
     glm::vec2 SpriteSheet::frameSize() const {
-        if (!texture_) return { 0.f, 0.f };
-        return { float(texture_->width()) / columns, float(texture_->height()) / rows };
+        if (!textureSprite) return { 0.f, 0.f };
+        return { float(textureSprite->width()) / columns, float(textureSprite->height()) / rows };
     }
 
 }  

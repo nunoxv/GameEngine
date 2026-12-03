@@ -2,7 +2,6 @@
 
 #include <string>
 
-// Forward declaration keeps <SDL3/SDL.h> out of public engine headers
 struct SDL_Window;
 
 namespace xe {
@@ -21,12 +20,12 @@ namespace xe {
         void setTitle(const std::string& title);
 
         // Exposes the underlying SDL_Window* as an opaque pointer for internal engine classes
-        void* nativeHandle() const { return window_; }
+        void* nativeHandle() const { return window; }
 
     private:
-        SDL_Window* window_ = nullptr;
-        int width_;
-        int height_;
+        SDL_Window* window = nullptr;
+        int width;
+        int height;
     };
 
-}  // namespace xe
+}  

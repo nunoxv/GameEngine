@@ -35,12 +35,12 @@ namespace xe {
         // Negating offset_ shifts the texture window upward so the background visibly scrolls downward.
         const float v0 = -offset / tileH;
 
-        SpriteDraw d;
-        d.texture = texture.get();
-        d.uv = { 0.f, v0, vp.x / tileW, v0 + vp.y / tileH };  // (u0, v0, u1, v1) tiled across viewport
-        d.position = vp * 0.5f;  // Centered on screen (quad vertices are centered around origin)
-        d.size = vp;             // Stretched to cover the entire viewport
-        renderer.drawSprite(d);
+        SpriteDraw draw;
+        draw.texture = texture.get();
+        draw.uv = { 0.f, v0, vp.x / tileW, v0 + vp.y / tileH };
+        draw.position = vp * 0.5f;  // Centered on screen (quad vertices are centered around origin)
+        draw.size = vp;             // Stretched to cover the entire viewport
+        renderer.drawSprite(draw);
     }
 
 } 

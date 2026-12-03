@@ -9,8 +9,6 @@
 class Ship;
 
 // Main playable scene for the Xenon 2000 clone.
-// Loads sprite sheets, sets up the scrolling background and canyon rocks,
-// spawns enemy waves, and tracks score, lives, and ship respawns.
 class XenonLevel : public xe::Level {
 public:
     struct Assets {
@@ -28,7 +26,7 @@ public:
     void onLoad() override;
     void onUpdate(float dt) override;
 
-    const Assets& assets() const { return assets_; }
+    const Assets& assets() const { return assetsToUse; }
     Ship* ship();  // Returns nullptr while the ship is dead
     void addScore(int points);
     void onShipDestroyed();
@@ -41,7 +39,7 @@ private:
     void spawnRockCluster(float y);
     void refreshTitle();
 
-    Assets assets_;
+    Assets assetsToUse;
     std::mt19937 rng_{ std::random_device{}() };
     std::uint64_t shipId = 0;  // Safe ID handle instead of a raw Ship* pointer
     float lonerTimer = 2.f;

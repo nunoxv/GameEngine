@@ -7,17 +7,15 @@
 
 int main() {
     try {
-        // Configure window, resolution, and asset directory 
         xe::EngineConfig config;
         config.title = "Xenon 2000 Clone";
-        config.width = 600;
-        config.height = 800;
+        config.width = 640;
+        config.height = 480;
         config.assetsDir = XENON_ASSETS_DIR;
 
         // Construct the engine on the stack; RAII guarantees automatic cleanup on exit
         xe::Engine engine(config);
 
-        //  hardware keys & gamepad controls to abstract game actions.
         // Gameplay actors 
         using xe::GamepadAxis;
         using xe::GamepadButton;
@@ -29,7 +27,6 @@ int main() {
         input.bindAction("fire", { Key::Space }, { GamepadButton::South }); // Xbox 'A' / PlayStation 'X'
         input.bindAction("quit", { Key::Escape }, { GamepadButton::Start });
 
-        // Load the initial level and start the fixed-timestep game loop
         engine.setLevel(std::make_unique<XenonLevel>(engine));
         return engine.run();
 
