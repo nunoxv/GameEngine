@@ -28,8 +28,7 @@ namespace xe {
             window(c.title, c.width, c.height),
             context(static_cast<SDL_Window*>(window.nativeHandle())),
             renderer(static_cast<SDL_Window*>(window.nativeHandle()), c.width, c.height),
-            resources(renderer, c.assetsDir,
-                c.shadersDir.empty() ? defaultShaderDir() : c.shadersDir) {
+            resources(renderer, c.assetsDir,c.shadersDir.empty() ? defaultShaderDir() : c.shadersDir) {
             renderer.initialize(resources);
         }
 

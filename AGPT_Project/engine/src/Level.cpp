@@ -6,95 +6,95 @@
 
 namespace xe {
 
-    Level::Level(Engine& engine) : engine_(engine) {}
+    Level::Level(Engine& engine) : ownerEngine(engine) {}
     Level::~Level() = default;
 
     Actor* Level::addActor(std::unique_ptr<Actor> actor) {
         if (!actor) return nullptr;
         Actor* raw = actor.get();
-        raw->id_ = nextId_++;
-        pending_.push_back(std::move(actor));
+        raw->actorId = nextActorId++;
+        pendingActors.push_back(std::move(actor));
         return raw;
     }
 
     void Level::flushPending() {
-        for (auto& p : pending_) {
-            actors_.push_back(std::move(p));
+        for (auto& actor : pendingActors) {
+            activeActors.push_back(std::move(actor));
         }
-        pending_.clear();
+        pendingActors.clear();
     }
 
     Actor* Level::find(std::uint64_t id) {
-        for (const auto& a : actors_) {
-            if (a->id_ == id) return a->alive_ ? a.get() : nullptr;
-        }
-        for (const auto& a : pending_) {
-            if (a->id_ == id) return a->alive_ ? a.get() : nullptr;
-        }
-        return nullptr;
+        auto findIn = [id](const std::vector<std::unique_ptr<Actor>>& list) -> Actor* {
+            for (const auto& actor : list) {
+                if (actor->id() == id) return actor->alive() ? actor.get() : nullptr;
+            }
+            return nullptr;
+            };
+
+        if (Actor* found = findIn(activeActors)) return found;
+        return findIn(pendingActors);
     }
 
     void Level::update(float dt) {
         flushPending();
         onUpdate(dt);
 
-        // Safe if update() adds actors: new entries go into `pending_`, not `actors_`.
-        for (std::size_t i = 0; i < actors_.size(); ++i) {
-            Actor& a = *actors_[i];
-            if (!a.alive_) continue;
-            a.animator.update(dt);
-            a.update(dt);
+        // Index-based loop stays valid if update() spawns new actors into `pendingActors`
+        for (std::size_t i = 0; i < activeActors.size(); ++i) {
+            Actor& actor = *activeActors[i];
+            if (!actor.alive()) continue;
+            actor.animator.update(dt);
+            actor.update(dt);
         }
     }
 
     void Level::fixedUpdate(float dt) {
-        physics_.step(dt);
+        physicsWorld.step(dt);
 
-        for (auto& a : actors_) {
-            if (a->alive_ && a->body_) {
-                a->position = a->body_->position();
+        for (auto& actor : activeActors) {
+            if (actor->alive() && actor->hasBody()) {
+                actor->position = actor->body().position();
             }
         }
 
-        // Dispatch sensor overlaps before cleanup() frees destroyed actors.
-        for (const auto& o : physics_.overlaps()) {
-            Actor* sensor = static_cast<Actor*>(o.sensor);
-            Actor* visitor = static_cast<Actor*>(o.visitor);
-            if (!sensor || !visitor || !sensor->alive_ || !visitor->alive_) continue;
+        for (const auto& overlap : physicsWorld.overlaps()) {
+            Actor* sensor = static_cast<Actor*>(overlap.sensor);
+            Actor* visitor = static_cast<Actor*>(overlap.visitor);
+            if (!sensor || !visitor || !sensor->alive() || !visitor->alive()) continue;
 
             sensor->onOverlap(*visitor);
-            if (visitor->alive_) {
+            if (visitor->alive()) {
                 visitor->onOverlap(*sensor);
             }
         }
 
-        for (auto& a : actors_) {
-            if (a->alive_ && a->body_) {
-                a->afterPhysics();
+        for (auto& actor : activeActors) {
+            if (actor->alive() && actor->hasBody()) {
+                actor->afterPhysics();
             }
         }
     }
 
     void Level::cleanup() {
-        actors_.erase(
-            std::remove_if(actors_.begin(), actors_.end(),
-                [](const std::unique_ptr<Actor>& a) { return !a->alive_; }),
-            actors_.end());
+        activeActors.erase( std::remove_if(activeActors.begin(), activeActors.end(),
+        [](const std::unique_ptr<Actor>& actor) { return !actor->alive(); }),
+        activeActors.end());
     }
 
     void Level::render(Renderer& renderer) {
-        drawList_.clear();
-        for (auto& a : actors_) {
-            if (a->alive_) {
-                drawList_.push_back(a.get());
+        drawList.clear();
+        for (auto& actor : activeActors) {
+            if (actor->alive()) {
+                drawList.push_back(actor.get());
             }
         }
 
-        std::stable_sort(drawList_.begin(), drawList_.end(),
+        std::stable_sort(drawList.begin(), drawList.end(),
             [](const Actor* a, const Actor* b) { return a->layer < b->layer; });
 
-        for (Actor* a : drawList_) {
-            a->render(renderer);
+        for (Actor* actor : drawList) {
+            actor->render(renderer);
         }
     }
 

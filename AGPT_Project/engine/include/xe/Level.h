@@ -12,8 +12,6 @@ namespace xe {
     class Renderer;
 
     // Owns all scene Actors and the Box2D PhysicsWorld.
-    // `physics_` is declared before `actors_` and `pending_` so Box2D bodies are
-    // destroyed before the physics world is torn down.
     class Level {
     public:
         explicit Level(Engine& engine);
@@ -22,32 +20,29 @@ namespace xe {
         Level(const Level&) = delete;
         Level& operator=(const Level&) = delete;
 
-        // Queues an Actor in `pending_` so `actors_` is not mutated mid-iteration.
         Actor* addActor(std::unique_ptr<Actor> actor);
-
-        // Returns nullptr if the actor does not exist or has been marked destroyed.
         Actor* find(std::uint64_t id);
 
         virtual void onLoad() {}
-        virtual void onUpdate(float dt) { (void)dt; }
+        virtual void onUpdate(float) {}
 
         void update(float dt);
         void fixedUpdate(float dt);
         void cleanup();
         void render(Renderer& renderer);
 
-        Engine& engine() { return engine_; }
-        PhysicsWorld& physics() { return physics_; }
+        Engine& engine() { return ownerEngine; }
+        PhysicsWorld& physics() { return physicsWorld; }
 
     private:
         void flushPending();
 
-        Engine& engine_;
-        PhysicsWorld physics_;
-        std::vector<std::unique_ptr<Actor>> actors_;
-        std::vector<std::unique_ptr<Actor>> pending_;
-        std::vector<Actor*> drawList_;
-        std::uint64_t nextId_ = 1;
+        Engine& ownerEngine;
+        PhysicsWorld physicsWorld;
+        std::vector<std::unique_ptr<Actor>> activeActors;
+        std::vector<std::unique_ptr<Actor>> pendingActors;
+        std::vector<Actor*> drawList;
+        std::uint64_t nextActorId = 1;
     };
 
-}  // namespace xe
+}  

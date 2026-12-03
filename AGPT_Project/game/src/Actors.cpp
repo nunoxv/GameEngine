@@ -35,9 +35,9 @@ namespace {
     }
 
     // Checks whether a position has left the visible screen plus a safety margin
-    bool isOffScreen(glm::vec2 pos, glm::vec2 vp, float margin) {
-        return pos.x < -margin || pos.x > vp.x + margin ||
-            pos.y < -margin || pos.y > vp.y + margin;
+    bool isOffScreen(glm::vec2 position, glm::vec2 vp, float margin) {
+        return position.x < -margin || position.x > vp.x + margin ||
+            position.y < -margin || position.y > vp.y + margin;
     }
 
 }  

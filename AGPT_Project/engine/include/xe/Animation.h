@@ -16,26 +16,27 @@ namespace xe {
     class Animator {
     public:
         // Registers or replaces a named animation clip.
-        void add(const std::string& name, Animation animation);
+        void add(const std::string& clipName, Animation animation);
 
-        void play(const std::string& name, bool restart = false);
+        // Switches to `clipName` (ignored if already playing unless `restart` is true).
+        void play(const std::string& clipName, bool restart = false);
 
         // Advances the animation timer by `dt` seconds and steps frame indices when needed.
         void update(float dt);
 
         bool hasClip() const { return currentClip() != nullptr; }
         int frame() const;
-        bool hasFinished() const { return isFinished; }
-        const std::string& currentName() const { return name_; }
+        bool hasFinished() const { return finished; }
+        const std::string& currentName() const { return activeClipName; }
 
     private:
         const Animation* currentClip() const;
 
         std::unordered_map<std::string, Animation> clips;
-        std::string name_;                   // Name of the active clip
-        float time = 0.f;                   // Accumulated time within the current frame
-        std::size_t index = 0;              // Current index into the active clip's frames
-        bool isFinished = false;              // True when a one-shot clip reaches its final frame
+        std::string activeClipName;   // Name of the currently playing clip
+        float elapsedTime = 0.f;      // Time accumulated on the current frame
+        std::size_t frameIndex = 0;   // Position inside the active clip's `frames` vector
+        bool finished = false;        // True once a non-looping clip reaches its last frame
     };
 
-}  
+} 

@@ -5,14 +5,12 @@
 
 namespace xe {
 
-    SpriteSheet::SpriteSheet(std::shared_ptr<Texture> texture, int columns, int rows)
-        : textureSprite(std::move(texture)),
+    SpriteSheet::SpriteSheet(std::shared_ptr<Texture> texture, int columns, int rows) : textureSprite(std::move(texture)),
         columns(std::max(1, columns)),
         rows(std::max(1, rows)) {
     }
 
-    std::shared_ptr<SpriteSheet> SpriteSheet::frameSize(std::shared_ptr<Texture> texture,
-        int frameWidth, int frameHeight) {
+    std::shared_ptr<SpriteSheet> SpriteSheet::frameSize(std::shared_ptr<Texture> texture,int frameWidth, int frameHeight) {
         const int cols = texture ? texture->width() / std::max(1, frameWidth) : 1;
         const int rows = texture ? texture->height() / std::max(1, frameHeight) : 1;
         return std::make_shared<SpriteSheet>(std::move(texture), cols, rows);

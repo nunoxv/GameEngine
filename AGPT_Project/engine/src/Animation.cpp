@@ -1,58 +1,57 @@
-#include <xe/Animation.h> 
-
+#include <xe/Animation.h>
 #include <algorithm>
 #include <utility>
 
 namespace xe {
 
     const Animation* Animator::currentClip() const {
-        if (name_.empty()) return nullptr;
-        const auto it = clips.find(name_);
-        return (it != clips.end()) ? &it->second : nullptr;
+        if (activeClipName.empty()) return nullptr;
+        const auto found = clips.find(activeClipName);
+        return (found != clips.end()) ? &found->second : nullptr;
     }
 
-    void Animator::add(const std::string& name, Animation animation) {
-        clips[name] = std::move(animation);
+    void Animator::add(const std::string& clipName, Animation animation) {
+        clips[clipName] = std::move(animation);
 
-        // Reset playback if the currently active clip was just overwritten
-        if (name == name) {
-            time = 0.f;
-            index = 0;
-            isFinished = false;
+        // Reset playback only if the currently active clip was replaced
+        if (clipName == activeClipName) {
+            elapsedTime = 0.f;
+            frameIndex = 0;
+            finished = false;
         }
     }
 
-    void Animator::play(const std::string& name, bool restart) {
-        // Guard against resetting the animation every frame while a directional key is held down
-        if (!restart && name == name && hasClip()) return;
-        if (clips.find(name) == clips.end()) return;
+    void Animator::play(const std::string& clipName, bool restart) {
+        // Avoid restarting from frame 0 every tick while a movement key is held down
+        if (!restart && clipName == activeClipName && hasClip()) return;
+        if (clips.find(clipName) == clips.end()) return;
 
-        name_ = name;
-        time = 0.f;
-        index = 0;
-        isFinished = false;
+        activeClipName = clipName;
+        elapsedTime = 0.f;
+        frameIndex = 0;
+        finished = false;
     }
 
     void Animator::update(float dt) {
         const Animation* clip = currentClip();
-        if (!clip || isFinished || clip->frames.empty()) return;
+        if (!clip || finished || clip->frames.empty()) return;
 
-        // Clamp minimum frameTime to 0.1ms to prevent infinite loops if frameTime <= 0
-        const float step = std::max(clip->frameTime, 1e-4f);
-        time += dt;
+        // Clamp minimum duration to 0.1ms to prevent infinite loops if frameTime <= 0
+        const float frameDuration = std::max(clip->frameTime, 1e-4f);
+        elapsedTime += dt;
 
-        // Loop rather than `if` so large `dt` spikes advance the exact number of frames
-        while (time >= step) {
-            time -= step;
+        // Loop so large `dt` spikes advance the exact number of elapsed frames
+        while (elapsedTime >= frameDuration) {
+            elapsedTime -= frameDuration;
 
-            if (index + 1 < clip->frames.size()) {
-                ++index;
+            if (frameIndex + 1 < clip->frames.size()) {
+                ++frameIndex;
             }
             else if (clip->loop) {
-                index = 0;
+                frameIndex = 0;
             }
             else {
-                isFinished = true;
+                finished = true;
                 break;
             }
         }
@@ -61,6 +60,7 @@ namespace xe {
     int Animator::frame() const {
         const Animation* clip = currentClip();
         if (!clip || clip->frames.empty()) return 0;
-        return clip->frames[index];
+        return clip->frames[frameIndex];
     }
+
 }  

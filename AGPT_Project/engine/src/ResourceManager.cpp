@@ -5,30 +5,28 @@
 
 namespace xe {
 
-    ResourceManager::ResourceManager(Renderer& renderer, std::string assetsRoot, std::string shaderRoot)
-        : renderer_(renderer),
-        assetsRoot_(std::move(assetsRoot)),
-        shaderRoot_(std::move(shaderRoot)) {
+    ResourceManager::ResourceManager(Renderer& renderer, std::string assetsRoot, std::string shaderRoot) : renderer(renderer),
+	assetsRoot(std::move(assetsRoot)),
+	shaderRoot(std::move(shaderRoot)) {
     }
 
     std::string ResourceManager::fullPath(const std::string& relativePath) const {
-        return (std::filesystem::path(assetsRoot_) / relativePath).string();
+        return (std::filesystem::path(assetsRoot) / relativePath).string();
     }
 
     bool ResourceManager::assetExists(const std::string& relativePath) const {
         return std::filesystem::exists(fullPath(relativePath));
     }
 
-    std::shared_ptr<Texture> ResourceManager::texture(const std::string& relativePath,
-        const TextureOptions& options) {
-        // 1. Cache hit: return existing GPU texture immediately without disk I/O
-        if (auto it = textures_.find(relativePath); it != textures_.end()) {
+    std::shared_ptr<Texture> ResourceManager::texture(const std::string& relativePath, const TextureOptions& options) {
+        // Cache hit: return existing GPU texture immediately without disk I/O
+        if (auto it = textures.find(relativePath); it != textures.end()) {
             return it->second;
         }
 
-        // 2. Cache miss: load via the abstract Renderer backend, store, and return
-        auto tex = renderer_.createTextureFromFile(fullPath(relativePath), options);
-        textures_.emplace(relativePath, tex);
+        // Cache miss: load via the abstract Renderer backend, store, and return
+        auto tex = renderer.createTextureFromFile(fullPath(relativePath), options);
+        textures.emplace(relativePath, tex);
         return tex;
     }
 
@@ -38,7 +36,7 @@ namespace xe {
         const TextureOptions& options) {
         // Prefix key so procedural textures never collide with file paths
         const std::string cacheKey = "generated:" + key;
-        if (auto it = textures_.find(cacheKey); it != textures_.end()) {
+        if (auto it = textures.find(cacheKey); it != textures.end()) {
             return it->second;
         }
 
@@ -46,20 +44,20 @@ namespace xe {
         std::vector<unsigned char> rgba(static_cast<size_t>(width) * height * 4, 0);
         fill(rgba);
 
-        auto tex = renderer_.createTextureFromPixels(width, height, rgba.data(), options);
-        textures_.emplace(cacheKey, tex);
+        auto tex = renderer.createTextureFromPixels(width, height, rgba.data(), options);
+        textures.emplace(cacheKey, tex);
         return tex;
     }
 
     std::shared_ptr<Shader> ResourceManager::shader(const std::string& name) {
-        if (auto it = shaders_.find(name); it != shaders_.end()) {
+        if (auto it = shaders.find(name); it != shaders.end()) {
             return it->second;
         }
 
-        const auto base = std::filesystem::path(shaderRoot_) / name;
-        auto compiled = renderer_.createShader(base.string() + ".vert", base.string() + ".frag");
-        shaders_.emplace(name, compiled);
+        const auto base = std::filesystem::path(shaderRoot) / name;
+        auto compiled = renderer.createShader(base.string() + ".vert", base.string() + ".frag");
+        shaders.emplace(name, compiled);
         return compiled;
     }
 
-}  // namespace xe
+} 

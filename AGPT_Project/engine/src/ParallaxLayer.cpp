@@ -1,15 +1,12 @@
 #include <xe/ParallaxLayer.h>
-
 #include <cmath>
 #include <utility>
 #include <xe/Renderer.h>
 
 namespace xe {
 
-    ParallaxLayer::ParallaxLayer(Level& level, std::shared_ptr<Texture> texture, float speed,
-        int drawLayer, float tileScale)
+    ParallaxLayer::ParallaxLayer(Level& level, std::shared_ptr<Texture> texture, float speed,int drawLayer, float tileScale)
         : Actor(level), texture(std::move(texture)), speed(speed), tileScale(tileScale) {
-        // Determines back-to-front draw order in Level::render() (e.g., -20 for far stars, -10 for near dust)
         layer = drawLayer;
     }
 
